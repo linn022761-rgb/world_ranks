@@ -1,0 +1,28 @@
+export interface Country  {
+    names:{
+        common:string,
+        official:string
+    }
+    codes:{
+        alpha_2:string,
+        alpha_3:string
+    }
+    flag:{
+        url_png:string
+    }
+    population:number,
+    area?:{
+        kilometers:number
+    }
+    region:string,
+    subregion:string,
+    capitals?:{
+        name:string
+    }[],
+    borders?:string[],
+    memberships:{
+        un:boolean
+    }
+    independent?:boolean,
+    uuid:string
+}

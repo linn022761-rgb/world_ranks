@@ -1,0 +1,36 @@
+  // const [countries,setCountries] = useState<Country[] | null>(null);
+  // const [loading, setLoading] = useState<boolean>(true);
+  // const [error, setError] = useState<string | null>(null);
+
+  // useEffect(()=>{
+  //   const loadCountries = async()=>{
+  //   try{
+  //     setLoading(true);
+  //     const data = await getAllCountries();
+  //     setCountries(data);
+  //     console.log(countries)
+  //   }catch(err){
+  //     setError(err instanceof Error ? err.message : 'Someting went wrong')
+  //   }finally{
+  //     setLoading(false);
+  //   }
+  // }
+  // loadCountries();
+  // },[])
+ 
+  // if (loading)return <div>Loading...</div>;
+  // if(error)return <div>Error: {error}</div>
+
+
+  {/* {isLoading && <div>Loading...</div>}
+      {isSuccess && countries?.length>0 && (
+        countries?.map((country)=>(
+        <div key={country.codes.alpha_3}>
+          <img src={country.flag.url_png} alt={`${country.names.common} flag`} width="50" height="50"/>
+          <p >Country :{country.names.common}</p>
+          <p>Population :{Number(country.population).toLocaleString("en-US")}</p>
+          <p>Area (kilometers) : {Number(country.area?.kilometers).toLocaleString("en-US")}</p>
+        </div>
+          
+        ))
+      )} */}
