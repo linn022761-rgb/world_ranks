@@ -8,7 +8,8 @@ export interface Country  {
         alpha_3:string
     }
     flag:{
-        url_png:string
+        url_png:string;
+        emoji?:string;
     }
     population:number,
     area?:{
@@ -23,6 +24,7 @@ export interface Country  {
     memberships:{
         un:boolean
     }
-    independent?:boolean,
-    uuid:string
+   classification?:{
+    sovereign:boolean;
+   }
 }
