@@ -13,8 +13,8 @@ export type SelectRegions = Array<{
 }>;
 
 interface SelectInputProps {
-  select: string;
-  setSelect: (value: string) => void;
+  sortBy: string;
+  setSortBy: (value: string) => void;
   selectedRegions: string[];
   setSelectedRegions: (value: string[]) => void;
   isMember: boolean;
@@ -24,8 +24,8 @@ interface SelectInputProps {
 }
 
 function FilterSidebar({
-  select,
-  setSelect,
+  sortBy,
+  setSortBy,
   selectedRegions,
   setSelectedRegions,
   isMember,
@@ -71,8 +71,8 @@ function FilterSidebar({
           label="Sort by"
           name="country"
           options={options}
-          value={select}
-          setSelect={setSelect}
+          value={sortBy}
+          setSelect={setSortBy}
         />
       </section>
 

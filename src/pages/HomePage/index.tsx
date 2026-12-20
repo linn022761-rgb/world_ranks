@@ -1,12 +1,10 @@
-
 import { Link } from "react-router-dom";
-import Header from "../../components/Header";
+import Header from "../CountryRanking/components/Header";
 
 function HomePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
         <Header />
 
         {/* Hero Section */}
@@ -29,9 +27,9 @@ function HomePage() {
               </h1>
 
               <p className="mt-6 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-                Explore countries around the globe. Compare population,
-                land area and regions, discover country information,
-                and find neighboring countries with WorldRanks.
+                Explore countries around the globe. Compare population, land
+                area and regions, discover country information, and find
+                neighboring countries with WorldRanks.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -65,13 +63,12 @@ function HomePage() {
               </h2>
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-                Everything you need to discover and compare countries
-                in one place.
+                Everything you need to discover and compare countries in one
+                place.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
               {/* Feature 1 */}
               <div className="group rounded-2xl border border-slate-800 bg-slate-900 p-6 transition hover:-translate-y-1 hover:border-emerald-500/40">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10 text-2xl">
@@ -83,8 +80,8 @@ function HomePage() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  Browse countries from different regions and discover
-                  useful information about each country.
+                  Browse countries from different regions and discover useful
+                  information about each country.
                 </p>
               </div>
 
@@ -99,8 +96,8 @@ function HomePage() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  Compare countries by population, name and geographical
-                  area using sorting and filtering tools.
+                  Compare countries by population, name and geographical area
+                  using sorting and filtering tools.
                 </p>
               </div>
 
@@ -115,11 +112,10 @@ function HomePage() {
                 </h3>
 
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  Discover countries that share borders and navigate
-                  between their detail pages.
+                  Discover countries that share borders and navigate between
+                  their detail pages.
                 </p>
               </div>
-
             </div>
           </section>
 
@@ -130,8 +126,8 @@ function HomePage() {
             </h2>
 
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-400">
-              Start discovering countries, comparing world data,
-              and learning more about our planet.
+              Start discovering countries, comparing world data, and learning
+              more about our planet.
             </p>
 
             <Link
@@ -160,7 +156,6 @@ function HomePage() {
             </p>
           </div>
         </footer>
-
       </div>
     </div>
   );

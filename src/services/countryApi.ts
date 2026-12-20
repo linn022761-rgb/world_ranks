@@ -1,98 +1,84 @@
 import { api } from "./api";
 import type { Country } from "../types/country";
 
-interface CountryFilters{
+
+export interface CountryFilters{
   search:string;
   regions:string[];
   isMember:boolean;
   isIndependent:boolean;
 }
 
-const fetchCountries = async(
-  filters:CountryFilters,
-  region?:string
-):Promise<Country[]>=>{
-  const allCountries:Country[] = [];
-  let offset = 0;
-  let hasMore = true;
-
-  while (hasMore){
-    const params: Record<string,string |number|boolean>={
-      limit:100,
-      offset,
-    }
-
-    if(filters.search.trim()){
-      params.q = filters.search.trim();
-    }
-
-    if(region){
-      params.region = region;
-    }
-
-    if(filters.isMember){
-      params["memberships.un"] = true;
-    }
-
-    if(filters.isIndependent){
-      params["classification.sovereign"] = true;
-    }
-
-    const response = await api.get("/countries/v5",{
-      params,
-    })
-
-    const result = response.data.data;
-
-    allCountries.push(...result.objects);
-
-    hasMore = result.meta.more;
-    offset+= 100;
-
-    
-  }
-  return allCountries;
+interface GetCountriesParams{
+  filters: CountryFilters;
+  page:number;
 }
 
+interface CountriesResponse{
+  countries:Country[];
+  total:number;
+}
 
-export const getCountries = async(
-  filters:CountryFilters
-):Promise<Country[]>=>{
-  const regions = filters.regions;
+export const getCountries = async({
+  filters,
+  page,
+  
+}:GetCountriesParams): Promise<CountriesResponse>=>{
+  const limit = 10;
+  const offset = (page-1)* limit;
 
-  if(regions.length === 0){
-    return fetchCountries(filters);
+  const params:Record<string,string | number | boolean> = {
+    limit:limit,
+    offset,
   }
 
-  const results = await Promise.all(
-    regions.map((region) => fetchCountries(filters,region))
-  )
+  if(filters.search.trim()){
+    params.q = filters.search.trim();
+  }
 
-  const uniqueCountries = new Map(
-    results.flat().map((country)=>[country.codes.alpha_3,country])
-  )
+  if(filters.regions.length === 1){
+    params.region = filters.regions[0];
+  }
 
-  return Array.from(uniqueCountries.values());
+  if(filters.isMember){
+    params["memberships.un"] = true;
+  }
+
+  if(filters.isIndependent){
+    params["classification.sovereign"] = true;
+  }
+
+  const response = await api.get("/countries/v5",{params,})
+
+  const result = response.data.data;
+
+  return{
+    countries: result.objects,
+    total:result.meta.total,
+  }
+
 }
 
 // Get one country's detail
 export const getCountryByCode = async(
   code:string
-):Promise<Country | null>=>{
+): Promise<Country | null> =>{
   const response = await api.get(
     `/countries/v5/codes.alpha_3/${code}`
   )
+
   return response.data.data.objects[0] ?? null;
 }
 
-// Get neighboring countries
 
+// Get neighboring countries
 export const getNeighborCountries = async(
   code:string
-):Promise<Country[]>=>{
+): Promise<Country[]>=>{
   const response = await api.get(
     `/countries/v5/borders/${code}`
   )
+
   return response.data.data.objects;
 }
 

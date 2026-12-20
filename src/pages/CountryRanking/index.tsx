@@ -1,23 +1,22 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { getCountries } from "../../services/countryApi";
-import Header from "../../components/Header";
-import SearchBar from "../../components/SearchBar";
-import FilterSidebar from "../../components/FilterSidebar";
-import CountryTable from "../../components/CountryTable";
+import Header from "./components/Header";
+import SearchBar from "./components/SearchBar";
+import FilterSidebar from "./components/FilterSidebar";
+import CountryTable from "./components/CountryTable";
 import { useState, useMemo, useEffect } from "react";
 
+const PAGE_SIZE = 10;
 function CountryRanking() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [select, setSelect] = useState("population");
+  const [sortBy, setSortBy] = useState("population");
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [isMember, setIsMember] = useState(false);
   const [isIndependent, setIsIndependent] = useState(false);
 
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
 
   // Debounce search
   useEffect(() => {
@@ -28,48 +27,47 @@ function CountryRanking() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const {
-    data: countries = [],
-    isLoading,
-    isError,
-    isFetching,
-  } = useQuery({
+  const { data, isLoading, isError, isFetching } = useQuery({
     queryKey: [
       "countries",
       debouncedSearch,
       selectedRegions,
       isMember,
       isIndependent,
+      currentPage,
     ],
     queryFn: () =>
       getCountries({
-        search: debouncedSearch,
-        regions: selectedRegions,
-        isMember,
-        isIndependent,
+        filters: {
+          search: debouncedSearch,
+          regions: selectedRegions,
+          isMember,
+          isIndependent,
+        },
+        page: currentPage,
       }),
+    placeholderData: (previousData) => previousData,
   });
+
+  const countries = data?.countries ?? [];
+  const totalCountries = data?.total ?? 0;
 
   // Sort countries
   const sortedCountries = useMemo(() => {
     const result = [...countries];
 
-    if (select === "population") {
+    if (sortBy === "population") {
       result.sort((a, b) => b.population - a.population);
-    } else if (select === "name") {
-      result.sort((a, b) =>
-        a.names.common.localeCompare(b.names.common)
-      );
+    } else if (sortBy === "name") {
+      result.sort((a, b) => a.names.common.localeCompare(b.names.common));
     } else {
       result.sort(
-        (a, b) =>
-          (b.area?.kilometers ?? 0) -
-          (a.area?.kilometers ?? 0)
+        (a, b) => (b.area?.kilometers ?? 0) - (a.area?.kilometers ?? 0),
       );
     }
 
     return result;
-  }, [countries, select]);
+  }, [countries, sortBy]);
 
   // Reset to page 1 when search or filters change
   useEffect(() => {
@@ -77,26 +75,12 @@ function CountryRanking() {
   }, [debouncedSearch, selectedRegions, isMember, isIndependent]);
 
   // Pagination calculations
-  const totalPages = Math.ceil(sortedCountries.length / pageSize);
-
-  const paginatedCountries = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-
-    return sortedCountries.slice(
-      startIndex,
-      startIndex + pageSize
-    );
-  }, [sortedCountries, currentPage, pageSize]);
+  const totalPages = Math.ceil(totalCountries / PAGE_SIZE);
 
   const startItem =
-    sortedCountries.length === 0
-      ? 0
-      : (currentPage - 1) * pageSize + 1;
+    totalCountries === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
 
-  const endItem = Math.min(
-    currentPage * pageSize,
-    sortedCountries.length
-  );
+  const endItem = Math.min(currentPage * PAGE_SIZE, totalCountries);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -118,8 +102,8 @@ function CountryRanking() {
             </h1>
 
             <p className="max-w-2xl text-sm text-slate-400">
-              Explore countries around the world and compare
-              population, area and regional information.
+              Explore countries around the world and compare population, area
+              and regional information.
             </p>
           </div>
 
@@ -128,13 +112,11 @@ function CountryRanking() {
             {/* Search and result count */}
             <div className="flex flex-col gap-4 border-b border-slate-800 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className="text-lg font-semibold">
-                  Explore Countries
-                </h2>
+                <h2 className="text-lg font-semibold">Explore Countries</h2>
                 <p className="mt-1 text-sm text-slate-400">
                   Found{" "}
                   <span className="font-semibold text-emerald-400">
-                    {sortedCountries.length}
+                    {totalCountries}
                   </span>{" "}
                   countries
                 </p>
@@ -154,8 +136,8 @@ function CountryRanking() {
             <div className="flex flex-col lg:flex-row">
               <aside className="w-full border-b border-slate-800 p-4 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:p-5">
                 <FilterSidebar
-                  select={select}
-                  setSelect={setSelect}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
                   selectedRegions={selectedRegions}
                   setSelectedRegions={setSelectedRegions}
                   isMember={isMember}
@@ -188,54 +170,24 @@ function CountryRanking() {
 
                     {sortedCountries.length > 0 ? (
                       <>
-                        <CountryTable countries={paginatedCountries} />
+                        <CountryTable countries={sortedCountries} />
 
                         {/* Pagination controls */}
                         <div className="mt-5 flex flex-col gap-4 border-t border-slate-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
-                            <span>
-                              Showing{" "}
-                              <span className="font-medium text-slate-200">
-                                {startItem}-{endItem}
-                              </span>{" "}
-                              of{" "}
-                              <span className="font-medium text-slate-200">
-                                {sortedCountries.length}
-                              </span>
-                            </span>
-
-                            <span className="text-slate-600">·</span>
-
-                            <label
-                              htmlFor="page-size"
-                              className="text-xs"
-                            >
-                              Rows:
-                            </label>
-
-                            <select
-                              id="page-size"
-                              value={pageSize}
-                              onChange={(e) => {
-                                setPageSize(Number(e.target.value));
-                                setCurrentPage(1);
-                              }}
-                              className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-200 outline-none focus:border-emerald-500"
-                            >
-                              <option value={10}>10</option>
-                              <option value={20}>20</option>
-                              <option value={50}>50</option>
-                            </select>
-                          </div>
+                          <span className="text-sm text-slate-400">
+                            Showing{" "}
+                            <span className="font-medium text-slate-200">
+                              {startItem}-{endItem} of {totalCountries}
+                            </span>{" "}
+                            countries
+                          </span>
 
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() =>
-                                setCurrentPage((prev) =>
-                                  Math.max(prev - 1, 1)
-                                )
+                                setCurrentPage((prev) => Math.max(prev - 1, 1))
                               }
-                              disabled={currentPage === 1}
+                              disabled={currentPage === 1 || isFetching}
                               className="rounded-lg border border-slate-700 p-2 text-slate-300 transition hover:border-emerald-500 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
                               aria-label="Previous page"
                             >
@@ -253,10 +205,10 @@ function CountryRanking() {
                             <button
                               onClick={() =>
                                 setCurrentPage((prev) =>
-                                  Math.min(prev + 1, totalPages)
+                                  Math.min(prev + 1, totalPages),
                                 )
                               }
-                              disabled={currentPage >= totalPages}
+                              disabled={currentPage >= totalPages || isFetching}
                               className="rounded-lg border border-slate-700 p-2 text-slate-300 transition hover:border-emerald-500 hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-30"
                               aria-label="Next page"
                             >

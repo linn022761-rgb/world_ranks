@@ -1,6 +1,5 @@
-
 import { useNavigate } from "react-router-dom";
-import type { Country } from "../types/country";
+import type { Country } from "../../../types/country";
 
 interface CountryTableProps {
   countries: Country[];
@@ -16,12 +15,8 @@ function CountryTable({ countries }: CountryTableProps) {
           <tr className="text-xs uppercase tracking-wider text-slate-400">
             <th className="px-5 py-4 font-semibold">Flag</th>
             <th className="px-5 py-4 font-semibold">Country</th>
-            <th className="px-5 py-4 text-right font-semibold">
-              Population
-            </th>
-            <th className="px-5 py-4 text-right font-semibold">
-              Area (km²)
-            </th>
+            <th className="px-5 py-4 text-right font-semibold">Population</th>
+            <th className="px-5 py-4 text-right font-semibold">Area (km²)</th>
             <th className="px-5 py-4 font-semibold">Region</th>
           </tr>
         </thead>
@@ -30,9 +25,7 @@ function CountryTable({ countries }: CountryTableProps) {
           {countries.map((country, index) => (
             <tr
               key={country.codes.alpha_3}
-              onClick={() =>
-                navigate(`/country/${country.codes.alpha_3}`)
-              }
+              onClick={() => navigate(`/country/${country.codes.alpha_3}`)}
               className="cursor-pointer transition-colors duration-200 hover:bg-emerald-500/10"
             >
               <td className="px-5 py-4">
@@ -77,4 +70,3 @@ function CountryTable({ countries }: CountryTableProps) {
 }
 
 export default CountryTable;
-
